@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "_pagination.html" import pagination with context %}
+
+{% block title %}{% if mode == 'search' %}搜索：{{ keyword }}{% else %}热门问答{% endif %} · 知问{% endblock %}
+
+{% block content %}
+<div class="layout">
+  <section class="feed">
+    {% if mode == 'search' %}
+      <div class="feed-head">
+        <h1>搜索 “{{ keyword }}”</h1>
+        <span class="muted">共 {{ total }} 个相关结果，按相关度排序</span>
+      </div>
+      {% if not items %}
+        <div class="empty">没有找到相关问答，换个关键词试试。</div>
+      {% endif %}
+    {% else %}
+      <div class="feed-head">
+        <h1>{% if active_tag %}#{{ active_tag }} 下的问题{% else %}热门问答{% endif %}</h1>
+        <span class="muted">共 {{ total }} 个问题，按热度排序</span>
+      </div>
+    {% endif %}
+
+    <div class="question-list">
+      {% for q in items %}
+      <article class="q-card">
+        <div class="q-stats">
+          <div class="stat"><strong>{{ q.upvotes - q.downvotes }}</strong><span>票</span></div>
+          <div class="stat"><strong>{{ q.answer_count }}</strong><span>回答</span></div>
+        </div>
+        <div class="q-body">
+          <h2><a href="{{ url_for('question_detail', question_id=q._id) }}">{{ q.title }}</a></h2>
+          <p class="summary">{{ q.summary }}</p>
+          <div class="q-meta">
+            <span class="author">{{ q.author.nickname }}</span>
+            <span>{{ q.created_at | dt }}</span>
+            <span class="hot">热度 {{ '%.1f' | format(q.hotness) }}</span>
+            {% for tag in q.tags %}
+              <a class="tag" href="{{ url_for('index', tag=tag) }}"># {{ tag }}</a>
+            {% endfor %}
+          </div>
+        </div>
+      </article>
+      {% else %}
+        {% if mode != 'search' %}
+          <div class="empty">还没有问题，点击右上角“提问”发布第一个问题。</div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    {{ pagination(page, total_pages) }}
+  </section>
+
+  <aside class="sidebar">
+    <div class="side-card">
+      <h3>热门标签</h3>
+      <div class="tag-cloud">
+        {% for t in tags %}
+          <a class="tag-chip" href="{{ url_for('index', tag=t.tag) }}">
+            {{ t.tag }} <em>{{ t.question_count }}</em>
+          </a>
+        {% else %}
+          <span class="muted">暂无标签</span>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="side-card">
+      <h3>架构说明</h3>
+      <p class="side-note">
+        首页与检索只读 MongoDB 宽文档；提问、回答、投票只写 MySQL，
+        再由投影器构建物化视图。
+      </p>
+      <p class="side-note">读模型可随时一键重建。</p>
+    </div>
+  </aside>
+</div>
+{% endblock %}

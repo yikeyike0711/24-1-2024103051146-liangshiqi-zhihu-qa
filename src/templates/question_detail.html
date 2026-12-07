@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_macros.html" import vote_box %}
+{% block title %}{{ q.title }} · 知问{% endblock %}
+
+{% block content %}
+<article class="detail">
+  <div class="detail-main">
+    <div class="question-head">
+      <h1>{{ q.title }}</h1>
+      <div class="q-meta">
+        <span class="author">{{ q.author.nickname }}</span>
+        <span>提问于 {{ q.created_at | dt }}</span>
+        <span class="hot">热度 {{ '%.1f' | format(q.hotness) }}</span>
+        {% for tag in q.tags %}
+          <a class="tag" href="{{ url_for('index', tag=tag) }}"># {{ tag }}</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="question-content">
+      <div class="vote-col">
+        {{ vote_box('question', q._id, q.upvotes, q.downvotes,
+                    vote_states.get(q._id), q._id) }}
+      </div>
+      <div class="content-text">{{ q.content }}</div>
+    </div>
+
+    <div class="section-title">
+      <h2>{{ q.answer_count }} 个回答</h2>
+      <span class="muted">按赞数排序，详情页展示前 5 条高票回答</span>
+    </div>
+
+    {% if current_user %}
+    <form class="answer-form card" method="post"
+          action="{{ url_for('answer', question_id=q._id) }}">
+      <textarea name="content" rows="4" maxlength="10000" required
+                placeholder="写下你的回答…"></textarea>
+      <div class="form-actions">
+        <button class="btn primary" type="submit">发布回答</button>
+      </div>
+    </form>
+    {% else %}
+    <div class="login-hint card">
+      <a href="{{ url_for('login', next=request.path) }}">登录</a> 后即可回答和投票。
+    </div>
+    {% endif %}
+
+    {% for a in q.top_answers %}
+    <div class="answer-item">
+      <div class="vote-col">
+        {{ vote_box('answer', a.answer_id, a.upvotes, a.downvotes,
+                    answer_votes.get(a.answer_id), q._id, 'small') }}
+      </div>
+      <div class="answer-body">
+        <div class="answer-meta">
+          <span class="author">{{ a.author.nickname }}</span>
+          <span>{{ a.created_at | dt }}</span>
+        </div>
+        <div class="content-text">{{ a.content }}</div>
+      </div>
+    </div>
+    {% else %}
+      <div class="empty">还没有回答，来写第一条回答吧。</div>
+    {% endfor %}
+
+    {% if q.answer_count > q.top_answers | length %}
+    <div class="more-answers">
+      <a class="btn ghost" href="{{ url_for('question_answers', question_id=q._id) }}">
+        展开全部 {{ q.answer_count }} 个回答 →
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

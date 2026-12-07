@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}知问 · 类知乎问答{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="logo" href="{{ url_for('index') }}">知问<span class="logo-dot">·</span><small>CQRS</small></a>
+    <form class="topsearch" action="{{ url_for('search') }}" method="get">
+      <input type="search" name="q" value="{{ request.args.get('q', '') }}"
+             placeholder="搜索问题标题或摘要…" maxlength="80">
+      <button type="submit">搜索</button>
+    </form>
+    <nav class="topnav">
+      <a href="{{ url_for('index') }}">首页</a>
+      <a href="{{ url_for('ask') }}">提问</a>
+      {% if current_user %}
+        <span class="who">你好，{{ current_user.nickname }}</span>
+        <form class="inline" action="{{ url_for('rebuild') }}" method="post"
+              onsubmit="return confirm('将从 MySQL 权威库全量重建 MongoDB 读模型，确定继续？');">
+          <button class="linkbtn" type="submit" title="一键重建读模型">重建读模型</button>
+        </form>
+        <a href="{{ url_for('logout') }}">退出</a>
+      {% else %}
+        <a class="login-link" href="{{ url_for('login') }}">登录</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="wrap flash-area">
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main class="wrap main">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    知问 · 类知乎问答网站 —— MySQL 命令侧（权威写模型）+ MongoDB 查询侧（物化视图）
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{% macro vote_box(target_type, target_id, up, down, my_vote, question_id, size='') %}
+<div class="vote-box {{ size }}">
+  <form method="post" action="{{ url_for('vote') }}">
+    <input type="hidden" name="target_type" value="{{ target_type }}">
+    <input type="hidden" name="target_id" value="{{ target_id }}">
+    <input type="hidden" name="direction" value="1">
+    <input type="hidden" name="question_id" value="{{ question_id }}">
+    <button type="submit" class="vote-btn up {{ 'active' if my_vote == 1 }}"
+            title="赞同">▲ <span>{{ up }}</span></button>
+  </form>
+  <div class="score">{{ up - down }}</div>
+  <form method="post" action="{{ url_for('vote') }}">
+    <input type="hidden" name="target_type" value="{{ target_type }}">
+    <input type="hidden" name="target_id" value="{{ target_id }}">
+    <input type="hidden" name="direction" value="-1">
+    <input type="hidden" name="question_id" value="{{ question_id }}">
+    <button type="submit" class="vote-btn down {{ 'active' if my_vote == -1 }}"
+            title="反对">▼ <span>{{ down }}</span></button>
+  </form>
+  {% if my_vote %}
+  <form method="post" action="{{ url_for('unvote') }}">
+    <input type="hidden" name="target_type" value="{{ target_type }}">
+    <input type="hidden" name="target_id" value="{{ target_id }}">
+    <button type="submit" class="cancel-vote">取消</button>
+  </form>
+  {% endif %}
+</div>
+{% endmacro %}

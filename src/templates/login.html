@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}登录 · 知问{% endblock %}
+
+{% block content %}
+<div class="narrow narrow-sm">
+  <h1 class="page-title">登录 / 注册</h1>
+  <p class="muted">输入昵称即可进入，首次使用会自动注册。昵称由数据库唯一约束保证不重复。</p>
+  <form class="card form-card" method="post"
+        action="{{ url_for('login', next=request.args.get('next', '')) }}">
+    <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+    <label>
+      <span>昵称</span>
+      <input type="text" name="nickname" maxlength="32" required autofocus
+             value="{{ nickname }}" placeholder="例如：数据小张">
+    </label>
+    <div class="form-actions">
+      <button class="btn primary" type="submit">进入知问</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

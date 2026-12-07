@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_macros.html" import vote_box %}
+{% from "_pagination.html" import pagination with context %}
+{% block title %}全部回答 · {{ q.title }} · 知问{% endblock %}
+
+{% block content %}
+<div class="detail">
+  <div class="detail-main">
+    <div class="crumb">
+      <a href="{{ url_for('question_detail', question_id=q._id) }}">← 返回问题详情</a>
+    </div>
+    <div class="question-head">
+      <h1 class="small-title">{{ q.title }}</h1>
+      <div class="q-meta">
+        <span class="author">{{ q.author.nickname }}</span>
+        <span>共 {{ total }} 个回答，每页 {{ page_size }} 条，按赞数排序</span>
+      </div>
+    </div>
+
+    {% for a in answers %}
+    <div class="answer-item">
+      <div class="vote-col">
+        {{ vote_box('answer', a.id, a.upvotes, a.downvotes,
+                    answer_votes.get(a.id), q._id, 'small') }}
+      </div>
+      <div class="answer-body">
+        <div class="answer-meta">
+          <span class="author">{{ a.author_name }}</span>
+          <span>{{ a.created_at | dt }}</span>
+        </div>
+        <div class="content-text">{{ a.content }}</div>
+      </div>
+    </div>
+    {% else %}
+      <div class="empty">这个问题还没有回答。</div>
+    {% endfor %}
+
+    {{ pagination(page, total_pages) }}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}提问 · 知问{% endblock %}
+
+{% block content %}
+<div class="narrow">
+  <h1 class="page-title">发起提问</h1>
+  <p class="muted">标题不超过 80 字且不能重复；问题描述必填；标签用逗号分隔，最多 5 个。</p>
+  <form class="card form-card" method="post" action="{{ url_for('ask') }}">
+    <label>
+      <span>标题</span>
+      <input type="text" name="title" maxlength="80" required value="{{ title }}"
+             placeholder="例如：如何理解 CQRS 与物化视图？">
+    </label>
+    <label>
+      <span>问题描述</span>
+      <textarea name="content" rows="8" required placeholder="补充问题背景、你已尝试过的方案…">{{ content }}</textarea>
+    </label>
+    <label>
+      <span>标签（可选）</span>
+      <input type="text" name="tags" maxlength="160" value="{{ tags }}"
+             placeholder="MongoDB, MySQL, CQRS">
+    </label>
+    <div class="form-actions">
+      <button class="btn primary" type="submit">发布问题</button>
+      <a class="btn ghost" href="{{ url_for('index') }}">取消</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
